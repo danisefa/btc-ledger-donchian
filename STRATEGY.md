@@ -10,9 +10,11 @@ margin**:
   prior 48 candles** and the bot holds none of it, it buys **33% of total
   holdings** (E = BTC balance + positions at latest close). One third per asset
   means a fully confirmed market puts ~99% of holdings to work.
-- **Exit.** When an asset's close breaks **0.5% below the lowest close of the
+- **Exit.** When an asset's close breaks **0.3% below the lowest close of the
   prior 48 candles** while a position is held, it sells **100%** — the whole
-  position, in one order.
+  position, in one order. The exit margin is deliberately tighter than the
+  entry margin (0.3% vs 0.5%): exits fire sooner than entries, so a falling
+  asset is dropped before it drags the equity curve — and the score — down.
 - **Otherwise it holds.** In particular it holds through the first 48 candles of
   each asset, where no channel exists yet, and it holds in BTC whenever no asset
   is breaking out.
@@ -27,9 +29,9 @@ and noisy for two days, then rallied 4–6% per asset in the last day:
 - One-candle momentum (the kit's baseline shape) scores 0.62: 440 trades, fees
   eat it alive. Fast EMA crossovers score 0.98–0.99 for the same reason.
 - This bot scores **1.0375** on practice in an offline replay of the exact
-  rules, **0.976** on the reversed window, and **0.996** on a rally-then-crash
+  rules, **0.984** on the reversed window, and **1.001** on a rally-then-crash
   window built from the same data. It gives up ~2 points of upside in a rising
-  market to keep ~15 points in a falling one.
+  market to keep ~16 points in a falling one.
 
 The 0.5% margin is what keeps it out of flat-range noise: without it the same
 channel trades 13 times on practice; with it, 5. The 48-step channel is long

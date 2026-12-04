@@ -3,8 +3,10 @@
 // Idea in one line: stay in BTC (score 1.0, zero drawdown) until an asset prints a
 // confirmed 48-step high, then ride it with a third of total holdings; leave the
 // whole position when it prints a confirmed 48-step low. Breakouts need a 0.5%
-// margin over the old high so flat-range noise does not trigger a trade, and the
-// 0.3% fee is only ever paid on a move that has already proved itself.
+// margin over the old high so flat-range noise does not trigger a trade, and
+// breakdowns need only a 0.3% margin under the old low, so exits fire sooner than
+// entries and a falling asset is dropped before it drags the equity curve down.
+// The 0.3% fee is only ever paid on a move that has already proved itself.
 //
 // The protocol (agent-fun/btc-ledger/v1): one JSON candle per line on stdin, one
 // JSON decision per line on stdout, nothing else on either stream:
@@ -37,6 +39,7 @@ const FEE_NUM = 9970n; // 0.3% fee: keep 9970 of every 10000
 const FEE_DEN = 10_000n;
 const LOOKBACK = 48; // steps (12 hours) for the Donchian channel
 const MARGIN_NUM = 1005n; // breakout needs close 0.5% above the old high
+const EXIT_NUM = 997n; // breakdown needs close 0.3% below the old low: exit sooner than entry
 const MARGIN_DEN = 1000n;
 const BUY_PCT = 33; // percent of total holdings per entry
 const SELL_PCT = 100; // a sell always closes the whole position
@@ -170,7 +173,7 @@ function decide(line: string): object {
     book.pending = { side: 'buy', t: t as number, spend };
     return { action: 'buy', pct };
   }
-  if (book.pos > 0n && k * MARGIN_DEN < lo * (2n * MARGIN_DEN - MARGIN_NUM)) {
+  if (book.pos > 0n && k * MARGIN_DEN < lo * EXIT_NUM) {
     // Breakdown exit: sell the whole position (pct 100 sells at least it).
     const qty = (e * SCALE) / k;
     book.pending = { side: 'sell', t: t as number, qty: qty >= book.pos ? book.pos : qty };
